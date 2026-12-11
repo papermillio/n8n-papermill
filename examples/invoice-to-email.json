@@ -1,0 +1,72 @@
+{
+	"name": "Papermill invoice to email",
+	"nodes": [
+		{
+			"parameters": {},
+			"id": "6f1c2a10-0b1e-4c0e-9a51-1f6d3c1b7a01",
+			"name": "Manual Trigger",
+			"type": "n8n-nodes-base.manualTrigger",
+			"typeVersion": 1,
+			"position": [0, 0]
+		},
+		{
+			"parameters": {
+				"authentication": "publicKey",
+				"resource": "invoice",
+				"operation": "create",
+				"invoiceData": "{\n  \"company\": \"Acme Co\",\n  \"date\": \"10 December 2026\",\n  \"recipient\": {\n    \"name\": \"Sam Lee\",\n    \"address\": \"2 Market Square, Leeds, LS1 1AA\"\n  },\n  \"currency\": \"£\",\n  \"taxRate\": 0.2,\n  \"items\": [\n    {\n      \"name\": \"Website design\",\n      \"price\": 1200,\n      \"quantity\": 1\n    },\n    {\n      \"name\": \"Hosting\",\n      \"price\": 25,\n      \"quantity\": 12\n    }\n  ]\n}",
+				"binaryPropertyName": "data"
+			},
+			"id": "6f1c2a10-0b1e-4c0e-9a51-1f6d3c1b7a02",
+			"name": "Papermill",
+			"type": "n8n-nodes-papermill.papermill",
+			"typeVersion": 1,
+			"position": [220, 0]
+		},
+		{
+			"parameters": {
+				"fromEmail": "billing@example.com",
+				"toEmail": "sam.lee@example.com",
+				"subject": "Your invoice from Acme Co",
+				"emailFormat": "text",
+				"text": "Hi Sam,\n\nYour invoice is attached.\n\nAcme Co",
+				"options": {
+					"fileAttachments": "data"
+				}
+			},
+			"id": "6f1c2a10-0b1e-4c0e-9a51-1f6d3c1b7a03",
+			"name": "Send Email",
+			"type": "n8n-nodes-base.emailSend",
+			"typeVersion": 2.1,
+			"position": [440, 0]
+		}
+	],
+	"connections": {
+		"Manual Trigger": {
+			"main": [
+				[
+					{
+						"node": "Papermill",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Papermill": {
+			"main": [
+				[
+					{
+						"node": "Send Email",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"pinData": {},
+	"settings": {
+		"executionOrder": "v1"
+	}
+}

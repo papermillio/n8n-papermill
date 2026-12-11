@@ -1,0 +1,106 @@
+# Publishes n8n-nodes-papermill to the public npm registry on every push to `stable`, using
+# npm trusted publishing via GitHub OIDC, with no stored npm token. The trusted publisher
+# (owner: papermillio, repo: n8n-nodes-papermill, workflow: publish.yaml) must be registered
+# with --allow-publish, or npm only lets this workflow stage. Trusted publishing can't create
+# a package, so the first release is a maintainer's staged publish (see CONTRIBUTING.md).
+# Publishing is idempotent: the package.json version is published only if it is not already
+# on npm, so re-pushing `stable` without a version bump is a safe no-op.
+name: Publish
+
+on:
+  push:
+    branches:
+      - stable
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  # Installs and builds without the OIDC token, so no dependency's install script or build
+  # tool can mint a publish credential.
+  pack:
+    needs: checks
+    # A manual run can be started from any branch; only `stable` may publish.
+    if: github.ref == 'refs/heads/stable'
+    runs-on: ubuntu-latest
+    outputs:
+      tarball: ${{ steps.pack.outputs.tarball }}
+      exists: ${{ steps.published.outputs.exists }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # Pinned: newer Node releases change V8 in ways isolated-vm (a dev-tool dependency) can't build against.
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install and build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Skip if this version is already published
+        id: published
+        run: |
+          set -euo pipefail
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+            echo "$NAME@$VERSION is already on npm — skipping publish."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "$NAME@$VERSION is new — will publish."
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pack
+        id: pack
+        run: |
+          set -euo pipefail
+          TARBALL=$(npm pack --silent)
+          test -n "$TARBALL"
+          echo "tarball=$TARBALL" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: ${{ steps.pack.outputs.tarball }}
+          if-no-files-found: error
+
+  publish:
+    needs: pack
+    if: needs.pack.outputs.exists == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Lets the job request a GitHub OIDC token, which npm exchanges for a short-lived
+      # publish credential and uses to sign provenance.
+      id-token: write
+    steps:
+      - name: Set up Node.js with the npm registry
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install an npm that supports trusted publishing (OIDC needs >= 11.5.1)
+        run: npm install -g npm@11.6.2 --ignore-scripts
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+
+      - name: Publish to npm
+        env:
+          TARBALL: ${{ needs.pack.outputs.tarball }}
+        run: npm publish "./$TARBALL" --provenance --access public --ignore-scripts

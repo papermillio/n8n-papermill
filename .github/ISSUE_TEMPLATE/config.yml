@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/papermillio/n8n-papermill/blob/main/.github/SECURITY.md
+    about: Report vulnerabilities privately, never in a public issue.
+  - name: Papermill account or API key help
+    url: https://papermill.io
+    about: For questions about your Papermill account, plan or API keys, email support@papermill.io.

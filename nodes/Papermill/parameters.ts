@@ -1,0 +1,74 @@
+import type { INodeProperties } from 'n8n-workflow';
+import { defaultInvoice } from './invoicePayload';
+import { API_KEY_AUTH, PUBLIC_KEY_AUTH, PUBLIC_RENDERS_PER_MINUTE } from './request';
+
+const EXAMPLE_INVOICE_DATA = {
+	...defaultInvoice(),
+	items: [{ name: 'Item', description: '', price: 0, quantity: 1 }],
+};
+
+const showForCreateInvoice = { show: { resource: ['invoice'], operation: ['create'] } };
+
+export const papermillParameters: INodeProperties[] = [
+	{
+		displayName: 'Authentication',
+		name: 'authentication',
+		type: 'options',
+		options: [
+			{
+				name: 'Public Key (Created with Papermill Mark)',
+				value: PUBLIC_KEY_AUTH,
+				description: `No account needed. Each PDF carries a small "Created with Papermill" mark, and renders are limited to ${PUBLIC_RENDERS_PER_MINUTE} per minute.`,
+			},
+			{
+				name: 'Papermill API Key',
+				value: API_KEY_AUTH,
+				description: 'Render with your own Papermill account; your plan decides the mark',
+			},
+		],
+		default: PUBLIC_KEY_AUTH,
+	},
+	{
+		displayName: 'Resource',
+		name: 'resource',
+		type: 'options',
+		noDataExpression: true,
+		options: [{ name: 'Invoice', value: 'invoice' }],
+		default: 'invoice',
+	},
+	{
+		displayName: 'Operation',
+		name: 'operation',
+		type: 'options',
+		noDataExpression: true,
+		displayOptions: { show: { resource: ['invoice'] } },
+		options: [
+			{
+				name: 'Create',
+				value: 'create',
+				action: 'Create an invoice',
+				description: 'Render an invoice PDF from invoice data',
+			},
+		],
+		default: 'create',
+	},
+	{
+		displayName: 'Invoice Data',
+		name: 'invoiceData',
+		type: 'json',
+		default: JSON.stringify(EXAMPLE_INVOICE_DATA, null, 2),
+		required: true,
+		displayOptions: showForCreateInvoice,
+		description:
+			'The invoice as JSON. Text fields left out print empty; currency defaults to £ and taxRate to 0. Each item needs a name, price and quantity; its total defaults to price × quantity. Subtotal, tax and total are calculated unless you set them.',
+	},
+	{
+		displayName: 'Put Output File in Field',
+		name: 'binaryPropertyName',
+		type: 'string',
+		default: 'data',
+		required: true,
+		displayOptions: showForCreateInvoice,
+		hint: 'The name of the output binary field to put the PDF in',
+	},
+];

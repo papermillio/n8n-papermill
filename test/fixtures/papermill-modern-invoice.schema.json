@@ -1,0 +1,291 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"title": "Invoice",
+	"description": "A one-or-more page invoice: sender and recipient details, an items table that continues across pages, and calculated totals.",
+	"type": "object",
+	"additionalProperties": false,
+	"errorMessage": {
+		"additionalProperties": "Unknown field; the allowed fields are company, phone, email, url, address, recipient, terms, date, account, currency, taxRate, subtotal, tax, total, items and contactName. To use another field, add it to the properties in this template's schema."
+	},
+	"properties": {
+		"company": {
+			"type": "string",
+			"title": "Your company",
+			"description": "Printed under From.",
+			"maxLength": 50,
+			"errorMessage": {
+				"maxLength": "Keep the company name to 50 characters or fewer to fit its space on the invoice."
+			}
+		},
+		"contactName": {
+			"type": "string",
+			"title": "Your name",
+			"description": "Printed under From, above your company. Leave it out to show only the company.",
+			"maxLength": 22,
+			"errorMessage": {
+				"maxLength": "Keep your name to 22 characters or fewer to fit its space on the invoice."
+			}
+		},
+		"phone": {
+			"type": "string",
+			"title": "Phone",
+			"description": "Printed in the footer of every page.",
+			"maxLength": 30,
+			"errorMessage": {
+				"maxLength": "Keep the phone number to 30 characters or fewer to fit its space on the invoice."
+			}
+		},
+		"email": {
+			"type": "string",
+			"title": "Email",
+			"description": "Printed in the footer of every page.",
+			"maxLength": 60,
+			"errorMessage": {
+				"maxLength": "Keep the email address to 60 characters or fewer to fit its space on the invoice."
+			}
+		},
+		"url": {
+			"type": "string",
+			"title": "Website",
+			"description": "Printed under From.",
+			"maxLength": 50,
+			"errorMessage": {
+				"maxLength": "Keep the website to 50 characters or fewer to fit its space on the invoice."
+			}
+		},
+		"address": {
+			"type": "string",
+			"title": "Your address",
+			"description": "Printed at the foot of every page.",
+			"maxLength": 120,
+			"errorMessage": {
+				"maxLength": "Keep your address to 120 characters or fewer to fit its space on the invoice."
+			}
+		},
+		"recipient": {
+			"type": "object",
+			"title": "Bill to",
+			"description": "Who the invoice is addressed to.",
+			"additionalProperties": false,
+			"errorMessage": {
+				"additionalProperties": "Unknown field in recipient; the allowed fields are name, position and address. To use another field, add it to the properties in this template's schema."
+			},
+			"properties": {
+				"name": {
+					"type": "string",
+					"title": "Name",
+					"maxLength": 50,
+					"errorMessage": {
+						"maxLength": "Keep the recipient's name to 50 characters or fewer to fit its space on the invoice."
+					}
+				},
+				"position": {
+					"type": "string",
+					"title": "Position",
+					"maxLength": 50,
+					"errorMessage": {
+						"maxLength": "Keep the recipient's position to 50 characters or fewer to fit its space on the invoice."
+					}
+				},
+				"address": {
+					"type": "string",
+					"title": "Address",
+					"description": "Company and postal address, on one line or several.",
+					"maxLength": 100,
+					"errorMessage": {
+						"maxLength": "Keep the recipient's address to 100 characters or fewer to fit its space on the invoice."
+					}
+				}
+			}
+		},
+		"terms": {
+			"type": "string",
+			"title": "Terms and conditions",
+			"description": "Small print in the footer of every page.",
+			"maxLength": 500,
+			"errorMessage": {
+				"maxLength": "Keep the terms to 500 characters or fewer to fit its space on the invoice."
+			}
+		},
+		"date": {
+			"type": "string",
+			"title": "Date",
+			"description": "Printed as typed, for example \"9th June 2026\".",
+			"maxLength": 30,
+			"errorMessage": {
+				"maxLength": "Keep the date to 30 characters or fewer to fit its space on the invoice."
+			}
+		},
+		"account": {
+			"type": "object",
+			"title": "Payment details",
+			"description": "The account the customer pays into.",
+			"additionalProperties": false,
+			"errorMessage": {
+				"additionalProperties": "Unknown field in account; the allowed fields are name, sortcode and accountnumber. To use another field, add it to the properties in this template's schema."
+			},
+			"properties": {
+				"name": {
+					"type": "string",
+					"title": "Account name",
+					"maxLength": 50,
+					"errorMessage": {
+						"maxLength": "Keep the account name to 50 characters or fewer to fit its space on the invoice."
+					}
+				},
+				"sortcode": {
+					"type": "string",
+					"title": "Sort code",
+					"description": "Or routing number.",
+					"maxLength": 20,
+					"errorMessage": {
+						"maxLength": "Keep the sort code to 20 characters or fewer to fit its space on the invoice."
+					}
+				},
+				"accountnumber": {
+					"type": "string",
+					"title": "Account number",
+					"description": "Or IBAN.",
+					"maxLength": 34,
+					"errorMessage": {
+						"maxLength": "Keep the account number to 34 characters or fewer to fit its space on the invoice."
+					}
+				}
+			}
+		},
+		"currency": {
+			"type": "string",
+			"title": "Currency symbol",
+			"description": "Printed before every amount, for example $, £, € or CHF.",
+			"maxLength": 3,
+			"errorMessage": {
+				"maxLength": "Keep the currency symbol to 3 characters or fewer to fit its space on the invoice."
+			}
+		},
+		"taxRate": {
+			"type": "number",
+			"title": "Tax rate",
+			"description": "Fraction of the subtotal charged as tax: 0.2 for 20%. Ignored when tax is sent.",
+			"minimum": 0,
+			"maximum": 1,
+			"errorMessage": {
+				"type": "The tax rate must be a number such as 0.2.",
+				"minimum": "The tax rate cannot be negative.",
+				"maximum": "Send the tax rate as a fraction: 0.2 for 20%, not 20."
+			}
+		},
+		"subtotal": {
+			"type": "number",
+			"title": "Subtotal",
+			"description": "Omit to add up the item amounts.",
+			"errorMessage": {
+				"type": "Subtotal must be a number, such as 12.5, not text.",
+				"minimum": "The subtotal must be between -9,999,999,999.99 and 9,999,999,999.99 to fit its column.",
+				"maximum": "The subtotal must be between -9,999,999,999.99 and 9,999,999,999.99 to fit its column."
+			},
+			"minimum": -9999999999.99,
+			"maximum": 9999999999.99
+		},
+		"tax": {
+			"type": "number",
+			"title": "Tax",
+			"description": "Omit to charge taxRate on the subtotal; send 0 for a zero-rated invoice.",
+			"errorMessage": {
+				"type": "Tax must be a number, such as 12.5, not text.",
+				"minimum": "The tax must be between -9,999,999,999.99 and 9,999,999,999.99 to fit its column.",
+				"maximum": "The tax must be between -9,999,999,999.99 and 9,999,999,999.99 to fit its column."
+			},
+			"minimum": -9999999999.99,
+			"maximum": 9999999999.99
+		},
+		"total": {
+			"type": "number",
+			"title": "Total due",
+			"description": "Omit to add the subtotal and tax.",
+			"errorMessage": {
+				"type": "Total due must be a number, such as 12.5, not text.",
+				"minimum": "The total due must be between -9,999,999,999.99 and 9,999,999,999.99 to fit its column.",
+				"maximum": "The total due must be between -9,999,999,999.99 and 9,999,999,999.99 to fit its column."
+			},
+			"minimum": -9999999999.99,
+			"maximum": 9999999999.99
+		},
+		"items": {
+			"type": "array",
+			"title": "Line items",
+			"description": "The rows of the items table; long lists continue onto further pages.",
+			"items": {
+				"type": "object",
+				"title": "Line item",
+				"description": "One billed line; the description is optional. Send each item in full: a list in the data replaces the example list whole.",
+				"additionalProperties": false,
+				"errorMessage": {
+					"additionalProperties": "Unknown field in a line item; the allowed fields are name, description, price, quantity and total. To use another field, add it to the properties in this template's schema.",
+					"required": "Every line item needs a name, price, quantity and total."
+				},
+				"properties": {
+					"name": {
+						"type": "string",
+						"title": "Name",
+						"description": "Printed in bold on the first line of the row.",
+						"maxLength": 80,
+						"minLength": 1,
+						"errorMessage": {
+							"maxLength": "Keep an item name to 80 characters or fewer to fit its space on the invoice.",
+							"minLength": "An item name cannot be empty."
+						}
+					},
+					"description": {
+						"type": "string",
+						"title": "Description",
+						"description": "One or two sentences under the name.",
+						"maxLength": 300,
+						"errorMessage": {
+							"maxLength": "Keep an item description to 300 characters or fewer to fit its space on the invoice."
+						}
+					},
+					"price": {
+						"type": "number",
+						"title": "Unit price",
+						"description": "Printed in the Unit price column.",
+						"errorMessage": {
+							"type": "Unit price must be a number, such as 12.5, not text.",
+							"minimum": "A unit price must be between -9,999,999.99 and 9,999,999.99 to fit its column.",
+							"maximum": "A unit price must be between -9,999,999.99 and 9,999,999.99 to fit its column."
+						},
+						"minimum": -9999999.99,
+						"maximum": 9999999.99
+					},
+					"quantity": {
+						"type": "number",
+						"title": "Quantity",
+						"description": "Printed in the Qty column.",
+						"errorMessage": {
+							"type": "Quantity must be a number, such as 12.5, not text.",
+							"minimum": "A quantity must be between -99,999 and 99,999 to fit its column.",
+							"maximum": "A quantity must be between -99,999 and 99,999 to fit its column."
+						},
+						"minimum": -99999,
+						"maximum": 99999
+					},
+					"total": {
+						"type": "number",
+						"title": "Amount",
+						"description": "The line amount, usually price times quantity; the subtotal adds these up.",
+						"errorMessage": {
+							"type": "Amount must be a number, such as 12.5, not text.",
+							"minimum": "An item amount must be between -9,999,999.99 and 9,999,999.99 to fit its column.",
+							"maximum": "An item amount must be between -9,999,999.99 and 9,999,999.99 to fit its column."
+						},
+						"minimum": -9999999.99,
+						"maximum": 9999999.99
+					}
+				},
+				"required": ["name", "price", "quantity", "total"]
+			},
+			"errorMessage": {
+				"type": "items must be a list of line items."
+			}
+		}
+	}
+}

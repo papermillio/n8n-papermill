@@ -1,0 +1,53 @@
+name: Bug report
+description: Report something the Papermill node does wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste a Papermill API key** in this issue, including inside a workflow export or a screenshot. For a security problem, follow [SECURITY.md](https://github.com/papermillio/n8n-papermill/blob/main/.github/SECURITY.md) instead.
+  - type: input
+    id: n8n-version
+    attributes:
+      label: n8n version
+      placeholder: e.g. 2.50.9
+    validations:
+      required: true
+  - type: dropdown
+    id: hosting
+    attributes:
+      label: Where does n8n run?
+      options:
+        - Self-hosted
+        - n8n Cloud
+    validations:
+      required: true
+  - type: input
+    id: node-version
+    attributes:
+      label: n8n-nodes-papermill version
+      placeholder: e.g. 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: authentication
+    attributes:
+      label: Authentication
+      options:
+        - Public Key (Created with Papermill Mark)
+        - Papermill API Key
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Include the Invoice Data if you can, with personal details removed.
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: Papermill's message
+      description: The error message the node showed, copied exactly.
+      render: text

@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  # The publish workflow runs these same checks before it publishes.
+  workflow_call:
+
+permissions:
+  contents: read
+
+# Cancel in-progress runs for the same branch/PR to avoid wasting CI minutes.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # Pinned: newer Node releases change V8 in ways isolated-vm (a dev-tool dependency) can't build against.
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint
+        run: npm run lint
+
+      - name: Type-check sources and tests
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm run test
+
+      - name: Run build
+        run: npm run build
+
+      # Lints the source with inline lint suppressions ignored, then the packed JavaScript, as n8n's verification does.
+      - name: Scan with n8n's community package scanner
+        run: npx --yes @n8n/scan-community-package@1.6.1 .

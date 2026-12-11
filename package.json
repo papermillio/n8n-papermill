@@ -1,0 +1,68 @@
+{
+	"name": "n8n-nodes-papermill",
+	"version": "0.1.0",
+	"description": "Create PDF invoices with Papermill in n8n, with no signup needed",
+	"license": "MIT",
+	"type": "commonjs",
+	"homepage": "https://papermill.io",
+	"bugs": {
+		"url": "https://github.com/papermillio/n8n-papermill/issues"
+	},
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"papermill",
+		"pdf",
+		"invoice"
+	],
+	"author": {
+		"name": "Papermill",
+		"email": "team@papermill.io"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/papermillio/n8n-papermill.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"typecheck": "tsc -p tsconfig.test.json",
+		"test": "vitest run",
+		"prepublishOnly": "node -e \"console.error('Publish by merging a version bump to the stable branch (.github/workflows/publish.yaml).'); process.exit(1)\""
+	},
+	"files": [
+		"dist",
+		"!dist/**/*.map",
+		"!dist/**/*.d.ts",
+		"!dist/tsconfig.tsbuildinfo"
+	],
+	"engines": {
+		"node": ">=20.19"
+	},
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/PapermillApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/Papermill/Papermill.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "1.5.5",
+		"ajv": "8.20.0",
+		"eslint": "9.39.4",
+		"n8n-workflow": "2.50.8",
+		"prettier": "3.8.3",
+		"typescript": "5.9.3",
+		"vitest": "5.1.2",
+		"vitest-mock-extended": "6.0.1"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}
