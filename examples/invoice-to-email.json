@@ -19,7 +19,7 @@
 			},
 			"id": "6f1c2a10-0b1e-4c0e-9a51-1f6d3c1b7a02",
 			"name": "Papermill",
-			"type": "n8n-nodes-papermill.papermill",
+			"type": "@papermill/n8n-nodes-papermill.papermill",
 			"typeVersion": 1,
 			"position": [220, 0]
 		},

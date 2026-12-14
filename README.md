@@ -6,7 +6,7 @@ You don't need an account to start: by default the node uses Papermill's public 
 
 ## Install
 
-In n8n, open **Settings → Community Nodes**, choose **Install**, and enter `n8n-nodes-papermill`. n8n's [community nodes guide](https://docs.n8n.io/integrations/community-nodes/installation/) has the details.
+In n8n, open **Settings → Community Nodes**, choose **Install**, and enter `@papermill/n8n-nodes-papermill`. n8n's [community nodes guide](https://docs.n8n.io/integrations/community-nodes/installation/) has the details.
 
 ## Create an invoice
 

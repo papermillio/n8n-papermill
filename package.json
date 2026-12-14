@@ -1,5 +1,5 @@
 {
-	"name": "n8n-nodes-papermill",
+	"name": "@papermill/n8n-nodes-papermill",
 	"version": "0.1.0",
 	"description": "Create PDF invoices with Papermill in n8n, with no signup needed",
 	"license": "MIT",
