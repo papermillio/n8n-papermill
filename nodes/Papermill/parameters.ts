@@ -46,7 +46,7 @@ export const papermillParameters: INodeProperties[] = [
 			{
 				name: 'Create',
 				value: 'create',
-				action: 'Create an invoice',
+				action: 'Create invoice',
 				description: 'Render an invoice PDF from invoice data',
 			},
 		],
