@@ -1,12 +1,14 @@
 import type { IN8nHttpFullResponse, INode, JsonObject } from 'n8n-workflow';
 import { NodeApiError } from 'n8n-workflow';
 import {
+	API_KEY_AUTH,
 	PUBLIC_KEY_AUTH,
 	PUBLIC_RENDERS_PER_MINUTE,
 	RATE_LIMIT_WINDOW_SECONDS,
 	type AuthMode,
 } from './request';
 
+const UNAUTHORIZED = 401;
 const TOO_MANY_REQUESTS = 429;
 const FIRST_REDIRECT_STATUS = 300;
 const FIRST_ERROR_STATUS = 400;
@@ -33,7 +35,7 @@ export function papermillError(
 
 	return new NodeApiError(node, errorBody ?? { message }, {
 		message,
-		description: rateLimitAdvice(response, render),
+		description: rateLimitAdvice(response, render) ?? apiKeyAdvice(response, render),
 		httpCode: String(response.statusCode),
 		itemIndex: render.itemIndex,
 	});
@@ -66,6 +68,14 @@ function rateLimitAdvice(
 		);
 	}
 	return `${wait} and run the node again, or set 'Authentication' to 'Papermill API Key' to render without the public key's limit.`;
+}
+
+function apiKeyAdvice(
+	response: IN8nHttpFullResponse,
+	{ authMode }: FailedRender,
+): string | undefined {
+	if (response.statusCode !== UNAUTHORIZED || authMode !== API_KEY_AUTH) return undefined;
+	return "Check the API key in the node's 'Papermill API' credential, or create a new key on the API Keys page of your Papermill account.";
 }
 
 function readErrorBody(body: unknown): JsonObject | undefined {
