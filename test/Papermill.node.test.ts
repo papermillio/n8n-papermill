@@ -92,7 +92,7 @@ function setUp({
 	);
 	const context = mock<IExecuteFunctions>({
 		getInputData: () => inputItems.map(() => ({ json: {} })),
-		getNode: () => mock<INode>({ name: 'Papermill', type: 'n8n-nodes-papermill.papermill' }),
+		getNode: () => mock<INode>({ name: 'Papermill', type: '@papermill/n8n-nodes-papermill.papermill' }),
 		continueOnFail: () => continueOnFail,
 		helpers: { httpRequest, httpRequestWithAuthentication, prepareBinaryData },
 	});

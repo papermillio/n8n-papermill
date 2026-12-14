@@ -42,9 +42,9 @@ To release a new version, bump `version` in `package.json` in a pull request to 
 
 npm trusted publishing can't create a package, so the first release is a one-time, maintainer-run bootstrap:
 
-1. With npm ≥ 11.15.0, Node ≥ 22.14.0 and 2FA on your npm account, run `npm login`, then `npm ci`, `npm run build` and `npm stage publish --ignore-scripts` from a clean checkout of `stable`. `--ignore-scripts` is needed because `prepublishOnly` refuses a local publish.
+1. With npm ≥ 11.15.0, Node ≥ 22.14.0 and 2FA on your npm account, run `npm login`, then `npm ci`, `npm run build` and `npm stage publish --ignore-scripts --access public` from a clean checkout of `stable`. `--ignore-scripts` is needed because `prepublishOnly` refuses a local publish, and `--access public` because npm makes a scoped package private by default.
 2. Approve the staged version with `npm stage approve <id>`, or on npmjs.com. The package now exists.
-3. Register the trusted publisher with direct publishing allowed: `npm trust github n8n-nodes-papermill --repo papermillio/n8n-papermill --file publish.yaml --allow-publish`. Without `--allow-publish` the configuration can only stage, and the workflow's `npm publish` fails.
+3. Register the trusted publisher with direct publishing allowed: `npm trust github @papermill/n8n-nodes-papermill --repo papermillio/n8n-papermill --file publish.yaml --allow-publish`. Without `--allow-publish` the configuration can only stage, and the workflow's `npm publish` fails.
 4. Within 48 hours, release the next version through `stable`. An unvalidated trusted publisher configuration expires after 48 hours.
 5. In the package's npm settings, require two-factor authentication and disallow tokens. This does not affect OIDC.
 
