@@ -92,7 +92,8 @@ function setUp({
 	);
 	const context = mock<IExecuteFunctions>({
 		getInputData: () => inputItems.map(() => ({ json: {} })),
-		getNode: () => mock<INode>({ name: 'Papermill', type: '@papermill/n8n-nodes-papermill.papermill' }),
+		getNode: () =>
+			mock<INode>({ name: 'Papermill', type: '@papermill/n8n-nodes-papermill.papermill' }),
 		continueOnFail: () => continueOnFail,
 		helpers: { httpRequest, httpRequestWithAuthentication, prepareBinaryData },
 	});
@@ -272,6 +273,32 @@ describe('Papermill node, Invoice: Create', () => {
 		const error = await runExpectingError(context);
 
 		expect(error).toMatchObject({ description: 'Wait a minute and run the node again.' });
+	});
+
+	it('tells the user to check the credential when Papermill rejects the API key', async () => {
+		const { context } = setUp({
+			authentication: 'apiKey',
+			response: errorResponse(401, { statusCode: 401, message: 'Invalid API key' }),
+		});
+
+		const error = await runExpectingError(context);
+
+		expect(error).toMatchObject({
+			message: 'Invalid API key',
+			httpCode: '401',
+			description:
+				"Check the API key in the node's 'Papermill API' credential, or create a new key on the API Keys page of your Papermill account.",
+		});
+	});
+
+	it('does not point at a credential when a public-key render is unauthorized', async () => {
+		const { context } = setUp({
+			response: errorResponse(401, { statusCode: 401, message: 'Invalid API key' }),
+		});
+
+		const error = await runExpectingError(context);
+
+		expect(error).toMatchObject({ httpCode: '401', description: undefined });
 	});
 
 	it('reports the HTTP status when the error response is not JSON', async () => {

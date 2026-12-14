@@ -11,9 +11,6 @@ export const INVOICE_TEMPLATE = 'papermill-modern-invoice';
 /**
  * Papermill's public API key. It is not a secret: anyone may use it, its renders are
  * rate-limited per IP address, and every page carries a "Created with Papermill" mark.
- *
- * The name avoids the word "key" because n8n's community package scanner rejects
- * a key-like name holding a token-shaped string, whatever a lint comment says.
  */
 export const PAPERMILL_PUBLIC_ACCESS = 'AIzaSyBxlC4yMSJorWVw_zOUqMFCn7UxOXh9zmE';
 
