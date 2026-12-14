@@ -1,6 +1,6 @@
-# Publishes n8n-nodes-papermill to the public npm registry on every push to `stable`, using
+# Publishes @papermill/n8n-nodes-papermill to the public npm registry on every push to `stable`, using
 # npm trusted publishing via GitHub OIDC, with no stored npm token. The trusted publisher
-# (owner: papermillio, repo: n8n-nodes-papermill, workflow: publish.yaml) must be registered
+# (owner: papermillio, repo: n8n-papermill, workflow: publish.yaml) must be registered
 # with --allow-publish, or npm only lets this workflow stage. Trusted publishing can't create
 # a package, so the first release is a maintainer's staged publish (see CONTRIBUTING.md).
 # Publishing is idempotent: the package.json version is published only if it is not already

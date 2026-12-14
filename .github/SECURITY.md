@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest 0.x release of `n8n-nodes-papermill` receives security fixes. Upgrade to it before reporting.
+Only the latest 0.x release of `@papermill/n8n-nodes-papermill` receives security fixes. Upgrade to it before reporting.
 
 ## Reporting a vulnerability
 
