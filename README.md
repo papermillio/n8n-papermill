@@ -44,7 +44,7 @@ Each item's total, the subtotal, the tax and the amount due are worked out for y
 
 Choose a mode with the node's **Authentication** setting.
 
-**Public Key (Created with Papermill Mark)** is the default. It needs no account and no credential. Each page carries a small "Created with Papermill" mark, and you can render **3 invoices per minute** from each IP address. Each render can have up to 100 items and 64 KB of invoice data. On n8n Cloud, many workflows can share one IP address, so you may reach the rate limit sooner. If you do, wait a minute or switch to an API key.
+**Public Key** is the default. It needs no account and no credential. Each page carries a small "Created with Papermill" mark, and you can render **3 invoices per minute** from each IP address. Each render can have up to 100 items and 64 KB of invoice data. On n8n Cloud, many workflows can share one IP address, so you may reach the rate limit sooner. If you do, wait a minute or switch to an API key.
 
 The node renders its input items one after another, so a run of more than 3 items can't finish with the public key: the first 3 invoices render and the 4th is refused. For a longer run, use an API key, or put the node inside a **Loop Over Items** node with a batch size of 3, followed by a **Wait** of 60 seconds or more.
 
