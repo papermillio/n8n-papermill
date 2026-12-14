@@ -16,7 +16,7 @@ export const papermillParameters: INodeProperties[] = [
 		type: 'options',
 		options: [
 			{
-				name: 'Public Key (Created with Papermill Mark)',
+				name: 'Public Key',
 				value: PUBLIC_KEY_AUTH,
 				description: `No account needed. Each PDF carries a small "Created with Papermill" mark, and renders are limited to ${PUBLIC_RENDERS_PER_MINUTE} per minute.`,
 			},
