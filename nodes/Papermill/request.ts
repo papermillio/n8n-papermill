@@ -26,18 +26,30 @@ export const PUBLIC_KEY_AUTH: AuthMode = 'none';
 export const LEGACY_PUBLIC_KEY_AUTH = 'publicKey';
 export const API_KEY_AUTH: AuthMode = 'apiKey';
 
+/** What the node outputs: the PDF as binary data, or a link that downloads it. */
+export type Output = 'pdf' | 'link';
+export const PDF_OUTPUT: Output = 'pdf';
+export const LINK_OUTPUT: Output = 'link';
+
 /**
- * Builds the request that renders `invoice` as a PDF.
+ * Builds the request that renders `invoice` as a PDF, or with {@link LINK_OUTPUT}, as a link to one.
  *
  * With the public key, the key goes in the `key` query parameter. With an API key,
  * n8n adds the `x-api-key` header from the Papermill API credential.
  * Error responses are returned rather than thrown, so their message can be shown to the user.
  * Redirects are not followed, because n8n would forward the `x-api-key` header to the new host.
  */
-export function buildRenderRequest(invoice: IDataObject, authMode: AuthMode): IHttpRequestOptions {
+export function buildRenderRequest(
+	invoice: IDataObject,
+	authMode: AuthMode,
+	output: Output,
+): IHttpRequestOptions {
 	const query: IDataObject = { template: INVOICE_TEMPLATE };
 	if (authMode === PUBLIC_KEY_AUTH) {
 		query.key = PAPERMILL_PUBLIC_ACCESS;
+	}
+	if (output === LINK_OUTPUT) {
+		query.output = LINK_OUTPUT;
 	}
 
 	return {
@@ -66,4 +78,31 @@ export function readPdf(responseBody: unknown): Buffer {
 		responseBody.subarray(0, PDF_SIGNATURE.length).equals(PDF_SIGNATURE);
 	if (isPdf) return responseBody;
 	throw new Error('Papermill returned a response that is not a PDF');
+}
+
+/** A link that downloads the rendered PDF until `expiresAt`, an ISO 8601 time. */
+export interface PdfLink {
+	url: string;
+	expiresAt: string;
+}
+
+/** The link from a successful response to {@link buildRenderRequest} with {@link LINK_OUTPUT}. */
+export function readPdfLink(responseBody: unknown): PdfLink {
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(Buffer.isBuffer(responseBody) ? responseBody.toString('utf8') : '');
+	} catch {
+		parsed = undefined;
+	}
+	if (
+		typeof parsed === 'object' &&
+		parsed !== null &&
+		'url' in parsed &&
+		'expiresAt' in parsed &&
+		typeof parsed.url === 'string' &&
+		typeof parsed.expiresAt === 'string'
+	) {
+		return { url: parsed.url, expiresAt: parsed.expiresAt };
+	}
+	throw new Error('Papermill returned a response that is not a download link');
 }

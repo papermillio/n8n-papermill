@@ -14,6 +14,8 @@ In n8n, open **Settings → Community Nodes**, choose **Install**, and enter `@p
 2. Put your invoice in **Invoice Data**. You can type it in, or map values from earlier nodes with expressions.
 3. Run the node. The PDF comes out in the item's binary field `data`, as `invoice.pdf`. You can change the field name with **Put Output File in Field**.
 
+To get a link instead of the file, set **Output** to **Download Link**. The item's JSON then holds `url`, which downloads the PDF, and `expiresAt`, the time the link stops working (an hour after the render by default). Anyone with the link can download the PDF until then, so save the file somewhere of your own if you need it for longer. A link needs a Papermill API key.
+
 A minimal invoice:
 
 ```json
@@ -52,7 +54,9 @@ The node renders its input items one after another, so a run of more than 3 item
 
 ## Use from an AI Agent
 
-An n8n AI Agent can call the node as a tool. The agent receives only the file's details (its name, type and size), not the PDF itself, and each call spends a render, so with the public key it counts towards the 3 renders per minute.
+An n8n AI Agent can call the node as a tool. An agent never receives files from its tools, so as a tool the node's **Output** defaults to **Download Link**: the agent gets a link it can give the user, and when it expires. The agent is told every invoice field, so Invoice Data is filled in by the model without the ✨ button.
+
+A link needs a Papermill API key. With the public key, the tool call fails with a message asking for one; set **Output** to **PDF File** to use the public key, in which case the agent gets only the file's name, type and size. Each call spends a render.
 
 ## Invoice fields
 
