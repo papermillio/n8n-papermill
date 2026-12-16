@@ -71,4 +71,18 @@ describe('Papermill node as an AI Agent tool', () => {
 
 		expect(missing).toStrictEqual([]);
 	});
+
+	it('outputs a download link by default, since an AI Agent never receives binary data', () => {
+		const parameters = parametersAsSaved(true);
+
+		expect(parameters.output).toBe('link');
+		expect(parameters).not.toHaveProperty('binaryPropertyName');
+	});
+
+	it('outputs the PDF file by default outside tool mode', () => {
+		const parameters = parametersAsSaved(false);
+
+		expect(parameters.output).toBe('pdf');
+		expect(parameters.binaryPropertyName).toBe('data');
+	});
 });
