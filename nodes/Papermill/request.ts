@@ -18,9 +18,12 @@ export const PAPERMILL_PUBLIC_ACCESS = 'AIzaSyBxlC4yMSJorWVw_zOUqMFCn7UxOXh9zmE'
 export const PUBLIC_RENDERS_PER_MINUTE = 3;
 export const RATE_LIMIT_WINDOW_SECONDS = 60;
 
-export type AuthMode = 'publicKey' | 'apiKey';
+export type AuthMode = 'none' | 'apiKey';
 
-export const PUBLIC_KEY_AUTH: AuthMode = 'publicKey';
+/** `none` is n8n's value for "no credential"; without an option of that value, n8n's editor hides an `authentication` field. */
+export const PUBLIC_KEY_AUTH: AuthMode = 'none';
+/** The public key's value in workflows saved by 0.1.2 and earlier. */
+export const LEGACY_PUBLIC_KEY_AUTH = 'publicKey';
 export const API_KEY_AUTH: AuthMode = 'apiKey';
 
 /**
