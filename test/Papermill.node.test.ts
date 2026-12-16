@@ -41,8 +41,16 @@ interface InputItem {
 	response: IN8nHttpFullResponse | Error;
 }
 
+/** Papermill's answer to `output=link`, as its API sends it. */
+const PDF_LINK = {
+	url: 'https://api.papermill.io/v2/documents/doc-id/doc-token?download=1',
+	expiresAt: '2026-12-16T17:00:00.000Z',
+};
+
 interface Setup {
 	authentication?: string;
+	/** Absent as in a workflow saved before the Output option existed. */
+	output?: string;
 	invoiceData?: string;
 	response?: IN8nHttpFullResponse | Error;
 	/** Several input items; replaces `invoiceData` and `response`. */
@@ -56,12 +64,21 @@ function pdfResponse(): IN8nHttpFullResponse {
 	return { statusCode: 200, headers: { 'content-type': 'application/pdf' }, body: PDF };
 }
 
+function linkResponse(): IN8nHttpFullResponse {
+	return {
+		statusCode: 200,
+		headers: { 'content-type': 'application/json; charset=utf-8' },
+		body: Buffer.from(JSON.stringify(PDF_LINK)),
+	};
+}
+
 function errorResponse(statusCode: number, body: IDataObject, headers: IDataObject = {}) {
 	return { statusCode, headers, body: Buffer.from(JSON.stringify(body)) };
 }
 
 function setUp({
 	authentication = String(authenticationField?.default),
+	output,
 	invoiceData = JSON.stringify(INVOICE),
 	response = pdfResponse(),
 	inputItems = [{ invoiceData, response }],
@@ -71,6 +88,7 @@ function setUp({
 		authentication,
 		binaryPropertyName: OUTPUT_FIELD,
 	};
+	if (output !== undefined) parameters.output = output;
 	let requestCount = 0;
 	const send = async (): Promise<IN8nHttpFullResponse> => {
 		const itemResponse = inputItems[requestCount].response;
@@ -100,8 +118,9 @@ function setUp({
 		continueOnFail: () => continueOnFail,
 		helpers: { httpRequest, httpRequestWithAuthentication, prepareBinaryData },
 	});
-	context.getNodeParameter.mockImplementation((name: string, itemIndex: number) =>
-		name === 'invoiceData' ? inputItems[itemIndex].invoiceData : parameters[name],
+	context.getNodeParameter.mockImplementation(
+		(name: string, itemIndex: number, fallback?: unknown) =>
+			name === 'invoiceData' ? inputItems[itemIndex].invoiceData : (parameters[name] ?? fallback),
 	);
 	return { context, httpRequest, httpRequestWithAuthentication, prepareBinaryData };
 }
@@ -470,6 +489,83 @@ describe('Papermill node, Invoice: Create', () => {
 		expect(output[0].binary?.[OUTPUT_FIELD]).toMatchObject({ fileName: 'invoice.pdf' });
 		expect(output[1].json).toStrictEqual({ error: SCHEMA_REJECTION_MESSAGE });
 		expect(output[2].binary?.[OUTPUT_FIELD]).toMatchObject({ fileName: 'invoice.pdf' });
+	});
+});
+
+describe('Papermill node, Invoice: Create with a download link', () => {
+	it('asks Papermill for a link with the API credential', async () => {
+		const { context, httpRequestWithAuthentication } = setUp({
+			authentication: 'apiKey',
+			output: 'link',
+			response: linkResponse(),
+		});
+
+		await run(context);
+
+		const [, request] = httpRequestWithAuthentication.mock.calls[0];
+		expect(request.qs).toStrictEqual({ template: 'papermill-modern-invoice', output: 'link' });
+	});
+
+	it('outputs the link and its expiry as JSON, with no binary data', async () => {
+		const { context, prepareBinaryData } = setUp({
+			authentication: 'apiKey',
+			output: 'link',
+			response: linkResponse(),
+		});
+
+		const [[item]] = await run(context);
+
+		expect(item.json).toStrictEqual({ fileName: 'invoice.pdf', ...PDF_LINK });
+		expect(item.binary).toBeUndefined();
+		expect(prepareBinaryData).not.toHaveBeenCalled();
+		expect(item.pairedItem).toStrictEqual({ item: 0 });
+	});
+
+	it('explains that a link needs an API key, without calling Papermill, when using the public key', async () => {
+		const { context, httpRequest } = setUp({ output: 'link', response: linkResponse() });
+
+		const error = await runExpectingError(context);
+
+		expect(error).toBeInstanceOf(NodeOperationError);
+		expect(error).toMatchObject({
+			message: 'A download link needs a Papermill API key',
+			description:
+				"Set 'Authentication' to 'Papermill API Key', or set 'Output' to 'PDF File' to render with the public key.",
+		});
+		expect(httpRequest).not.toHaveBeenCalled();
+	});
+
+	it('rejects a successful response that is not a link', async () => {
+		const { context } = setUp({
+			authentication: 'apiKey',
+			output: 'link',
+			response: pdfResponse(),
+		});
+
+		const error = await runExpectingError(context);
+
+		expect(error).toMatchObject({
+			message: 'Papermill returned a response that is not a download link',
+		});
+	});
+
+	it('renders a PDF file for a workflow saved before the Output option existed', async () => {
+		const { context, httpRequest } = setUp();
+
+		const [[item]] = await run(context);
+
+		const [request] = httpRequest.mock.calls[0];
+		expect(request.qs).not.toHaveProperty('output');
+		expect(item.binary?.[OUTPUT_FIELD]).toBeDefined();
+	});
+
+	it('rejects an unknown output value', async () => {
+		const { context, httpRequest } = setUp({ output: 'url' });
+
+		const error = await runExpectingError(context);
+
+		expect(error).toMatchObject({ message: 'Unknown output "url"' });
+		expect(httpRequest).not.toHaveBeenCalled();
 	});
 });
 

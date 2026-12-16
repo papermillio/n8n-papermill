@@ -15,8 +15,12 @@ import {
 	type AuthMode,
 	buildRenderRequest,
 	LEGACY_PUBLIC_KEY_AUTH,
+	LINK_OUTPUT,
+	type Output,
+	PDF_OUTPUT,
 	PUBLIC_KEY_AUTH,
 	readPdf,
+	readPdfLink,
 } from './request';
 
 const PDF_FILE_NAME = 'invoice.pdf';
@@ -74,10 +78,18 @@ async function createInvoice(
 	itemIndex: number,
 ): Promise<INodeExecutionData> {
 	const authMode = readAuthMode(context, itemIndex);
+	const output = readOutput(context, itemIndex);
+	if (output === LINK_OUTPUT && authMode === PUBLIC_KEY_AUTH) {
+		throw new NodeOperationError(context.getNode(), 'A download link needs a Papermill API key', {
+			itemIndex,
+			description:
+				"Set 'Authentication' to 'Papermill API Key', or set 'Output' to 'PDF File' to render with the public key.",
+		});
+	}
 	const invoice = buildInvoicePayload(
 		parseInvoiceData(context.getNodeParameter('invoiceData', itemIndex)),
 	);
-	const request = buildRenderRequest(invoice, authMode);
+	const request = buildRenderRequest(invoice, authMode, output);
 
 	const response = await send(context, request, authMode, itemIndex);
 	const isSuccess = response.statusCode >= 200 && response.statusCode < 300;
@@ -87,6 +99,11 @@ async function createInvoice(
 			itemIndex,
 			itemCount: context.getInputData().length,
 		});
+	}
+
+	if (output === LINK_OUTPUT) {
+		const { url, expiresAt } = readPdfLink(response.body);
+		return { json: { fileName: PDF_FILE_NAME, url, expiresAt }, pairedItem: { item: itemIndex } };
 	}
 
 	const outputField = String(context.getNodeParameter('binaryPropertyName', itemIndex));
@@ -129,6 +146,15 @@ function readAuthMode(context: IExecuteFunctions, itemIndex: number): AuthMode {
 	if (value === PUBLIC_KEY_AUTH || value === API_KEY_AUTH) return value;
 	if (value === LEGACY_PUBLIC_KEY_AUTH) return PUBLIC_KEY_AUTH;
 	throw new NodeOperationError(context.getNode(), `Unknown authentication "${String(value)}"`, {
+		itemIndex,
+	});
+}
+
+/** Workflows saved before the Output option existed have no value for it and render a PDF file. */
+function readOutput(context: IExecuteFunctions, itemIndex: number): Output {
+	const value = context.getNodeParameter('output', itemIndex, PDF_OUTPUT);
+	if (value === PDF_OUTPUT || value === LINK_OUTPUT) return value;
+	throw new NodeOperationError(context.getNode(), `Unknown output "${String(value)}"`, {
 		itemIndex,
 	});
 }
