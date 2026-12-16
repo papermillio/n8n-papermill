@@ -11,7 +11,7 @@
 		},
 		{
 			"parameters": {
-				"authentication": "publicKey",
+				"authentication": "none",
 				"resource": "invoice",
 				"operation": "create",
 				"invoiceData": "{\n  \"company\": \"Acme Co\",\n  \"date\": \"10 December 2026\",\n  \"recipient\": {\n    \"name\": \"Sam Lee\",\n    \"address\": \"2 Market Square, Leeds, LS1 1AA\"\n  },\n  \"currency\": \"£\",\n  \"taxRate\": 0.2,\n  \"items\": [\n    {\n      \"name\": \"Website design\",\n      \"price\": 1200,\n      \"quantity\": 1\n    },\n    {\n      \"name\": \"Hosting\",\n      \"price\": 25,\n      \"quantity\": 12\n    }\n  ]\n}",

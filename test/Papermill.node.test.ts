@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 import { PapermillApi } from '../credentials/PapermillApi.credentials';
 import { Papermill } from '../nodes/Papermill/Papermill.node';
+import { papermillParameters } from '../nodes/Papermill/parameters';
 import { PAPERMILL_PUBLIC_ACCESS, PAPERMILL_API, USER_AGENT } from '../nodes/Papermill/request';
 import packageJson from '../package.json';
 
@@ -49,6 +50,8 @@ interface Setup {
 	continueOnFail?: boolean;
 }
 
+const authenticationField = papermillParameters.find(({ name }) => name === 'authentication');
+
 function pdfResponse(): IN8nHttpFullResponse {
 	return { statusCode: 200, headers: { 'content-type': 'application/pdf' }, body: PDF };
 }
@@ -58,7 +61,7 @@ function errorResponse(statusCode: number, body: IDataObject, headers: IDataObje
 }
 
 function setUp({
-	authentication = 'publicKey',
+	authentication = String(authenticationField?.default),
 	invoiceData = JSON.stringify(INVOICE),
 	response = pdfResponse(),
 	inputItems = [{ invoiceData, response }],
@@ -146,6 +149,28 @@ describe('Papermill node, Invoice: Create', () => {
 			disableFollowRedirect: true,
 			headers: { Accept: 'application/pdf, application/json', 'User-Agent': USER_AGENT },
 		});
+	});
+
+	it('renders a workflow saved with the legacy publicKey value with the public key', async () => {
+		const { context, httpRequest, httpRequestWithAuthentication } = setUp({
+			authentication: 'publicKey',
+		});
+
+		await run(context);
+
+		const [request] = httpRequest.mock.calls[0];
+		expect(request.qs).toMatchObject({ key: PAPERMILL_PUBLIC_ACCESS });
+		expect(httpRequestWithAuthentication).not.toHaveBeenCalled();
+	});
+
+	// n8n's editor hides a field named `authentication` unless one of its options has the value `none`.
+	it('offers the public key as the "none" option, so the n8n editor shows the Authentication field', () => {
+		const optionValues = authenticationField?.options?.map((option) =>
+			'value' in option ? option.value : undefined,
+		);
+
+		expect(authenticationField?.default).toBe('none');
+		expect(optionValues).toContain('none');
 	});
 
 	it('names the package and its version in the User-Agent', () => {
