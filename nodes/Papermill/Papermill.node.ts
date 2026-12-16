@@ -14,6 +14,7 @@ import {
 	API_KEY_AUTH,
 	type AuthMode,
 	buildRenderRequest,
+	LEGACY_PUBLIC_KEY_AUTH,
 	PUBLIC_KEY_AUTH,
 	readPdf,
 } from './request';
@@ -126,6 +127,7 @@ async function send(
 function readAuthMode(context: IExecuteFunctions, itemIndex: number): AuthMode {
 	const value = context.getNodeParameter('authentication', itemIndex);
 	if (value === PUBLIC_KEY_AUTH || value === API_KEY_AUTH) return value;
+	if (value === LEGACY_PUBLIC_KEY_AUTH) return PUBLIC_KEY_AUTH;
 	throw new NodeOperationError(context.getNode(), `Unknown authentication "${String(value)}"`, {
 		itemIndex,
 	});
