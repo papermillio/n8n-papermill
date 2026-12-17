@@ -34,7 +34,7 @@ body:
     attributes:
       label: Authentication
       options:
-        - Public Key
+        - None
         - Papermill API Key
     validations:
       required: true

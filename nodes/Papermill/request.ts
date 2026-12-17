@@ -8,22 +8,16 @@ export const USER_AGENT = `${name}/${version}`;
 
 export const INVOICE_TEMPLATE = 'papermill-modern-invoice';
 
-/**
- * Papermill's public API key. It is not a secret: anyone may use it, its renders are
- * rate-limited per IP address, and every page carries a "Created with Papermill" mark.
- */
-export const PAPERMILL_PUBLIC_ACCESS = 'AIzaSyBxlC4yMSJorWVw_zOUqMFCn7UxOXh9zmE';
-
-/** Papermill's limit on public-key renders from one IP address, per {@link RATE_LIMIT_WINDOW_SECONDS}. */
+/** Papermill's limit on renders without an API key from one IP address, per {@link RATE_LIMIT_WINDOW_SECONDS}. */
 export const PUBLIC_RENDERS_PER_MINUTE = 3;
 export const RATE_LIMIT_WINDOW_SECONDS = 60;
 
 export type AuthMode = 'none' | 'apiKey';
 
 /** `none` is n8n's value for "no credential"; without an option of that value, n8n's editor hides an `authentication` field. */
-export const PUBLIC_KEY_AUTH: AuthMode = 'none';
-/** The public key's value in workflows saved by 0.1.2 and earlier. */
-export const LEGACY_PUBLIC_KEY_AUTH = 'publicKey';
+export const NO_AUTH: AuthMode = 'none';
+/** The value of {@link NO_AUTH} in workflows saved by 0.1.2 and earlier. */
+export const LEGACY_NO_AUTH = 'publicKey';
 export const API_KEY_AUTH: AuthMode = 'apiKey';
 
 /** What the node outputs: the PDF as binary data, or a link that downloads it. */
@@ -34,20 +28,13 @@ export const LINK_OUTPUT: Output = 'link';
 /**
  * Builds the request that renders `invoice` as a PDF, or with {@link LINK_OUTPUT}, as a link to one.
  *
- * With the public key, the key goes in the `key` query parameter. With an API key,
- * n8n adds the `x-api-key` header from the Papermill API credential.
+ * The request carries no credential. With an API key, n8n adds the `x-api-key` header from the
+ * Papermill API credential.
  * Error responses are returned rather than thrown, so their message can be shown to the user.
  * Redirects are not followed, because n8n would forward the `x-api-key` header to the new host.
  */
-export function buildRenderRequest(
-	invoice: IDataObject,
-	authMode: AuthMode,
-	output: Output,
-): IHttpRequestOptions {
+export function buildRenderRequest(invoice: IDataObject, output: Output): IHttpRequestOptions {
 	const query: IDataObject = { template: INVOICE_TEMPLATE };
-	if (authMode === PUBLIC_KEY_AUTH) {
-		query.key = PAPERMILL_PUBLIC_ACCESS;
-	}
 	if (output === LINK_OUTPUT) {
 		query.output = LINK_OUTPUT;
 	}

@@ -14,11 +14,11 @@ import {
 	API_KEY_AUTH,
 	type AuthMode,
 	buildRenderRequest,
-	LEGACY_PUBLIC_KEY_AUTH,
+	LEGACY_NO_AUTH,
 	LINK_OUTPUT,
 	type Output,
 	PDF_OUTPUT,
-	PUBLIC_KEY_AUTH,
+	NO_AUTH,
 	readPdf,
 	readPdfLink,
 } from './request';
@@ -79,17 +79,17 @@ async function createInvoice(
 ): Promise<INodeExecutionData> {
 	const authMode = readAuthMode(context, itemIndex);
 	const output = readOutput(context, itemIndex);
-	if (output === LINK_OUTPUT && authMode === PUBLIC_KEY_AUTH) {
+	if (output === LINK_OUTPUT && authMode === NO_AUTH) {
 		throw new NodeOperationError(context.getNode(), 'A download link needs a Papermill API key', {
 			itemIndex,
 			description:
-				"Set 'Authentication' to 'Papermill API Key', or set 'Output' to 'PDF File' to render with the public key.",
+				"Set 'Authentication' to 'Papermill API Key', or set 'Output' to 'PDF File' to render without one.",
 		});
 	}
 	const invoice = buildInvoicePayload(
 		parseInvoiceData(context.getNodeParameter('invoiceData', itemIndex)),
 	);
-	const request = buildRenderRequest(invoice, authMode, output);
+	const request = buildRenderRequest(invoice, output);
 
 	const response = await send(context, request, authMode, itemIndex);
 	const isSuccess = response.statusCode >= 200 && response.statusCode < 300;
@@ -143,8 +143,8 @@ async function send(
 
 function readAuthMode(context: IExecuteFunctions, itemIndex: number): AuthMode {
 	const value = context.getNodeParameter('authentication', itemIndex);
-	if (value === PUBLIC_KEY_AUTH || value === API_KEY_AUTH) return value;
-	if (value === LEGACY_PUBLIC_KEY_AUTH) return PUBLIC_KEY_AUTH;
+	if (value === NO_AUTH || value === API_KEY_AUTH) return value;
+	if (value === LEGACY_NO_AUTH) return NO_AUTH;
 	throw new NodeOperationError(context.getNode(), `Unknown authentication "${String(value)}"`, {
 		itemIndex,
 	});

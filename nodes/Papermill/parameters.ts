@@ -4,7 +4,7 @@ import {
 	API_KEY_AUTH,
 	LINK_OUTPUT,
 	PDF_OUTPUT,
-	PUBLIC_KEY_AUTH,
+	NO_AUTH,
 	PUBLIC_RENDERS_PER_MINUTE,
 } from './request';
 
@@ -46,8 +46,8 @@ export const papermillParameters: INodeProperties[] = [
 		type: 'options',
 		options: [
 			{
-				name: 'Public Key',
-				value: PUBLIC_KEY_AUTH,
+				name: 'None',
+				value: NO_AUTH,
 				description: `No account needed. Each PDF carries a small "Created with Papermill" mark, and renders are limited to ${PUBLIC_RENDERS_PER_MINUTE} per minute.`,
 			},
 			{
@@ -56,7 +56,7 @@ export const papermillParameters: INodeProperties[] = [
 				description: 'Render with your own Papermill account; your plan decides the mark',
 			},
 		],
-		default: PUBLIC_KEY_AUTH,
+		default: NO_AUTH,
 	},
 	{
 		displayName: 'Resource',
