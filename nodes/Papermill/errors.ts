@@ -2,7 +2,7 @@ import type { IN8nHttpFullResponse, INode, JsonObject } from 'n8n-workflow';
 import { NodeApiError } from 'n8n-workflow';
 import {
 	API_KEY_AUTH,
-	PUBLIC_KEY_AUTH,
+	NO_AUTH,
 	PUBLIC_RENDERS_PER_MINUTE,
 	RATE_LIMIT_WINDOW_SECONDS,
 	type AuthMode,
@@ -57,17 +57,17 @@ function rateLimitAdvice(
 
 	const retryAfter = response.headers['retry-after'];
 	const wait = retryAfter === undefined ? 'Wait a minute' : `Wait ${String(retryAfter)} seconds`;
-	if (authMode !== PUBLIC_KEY_AUTH) return `${wait} and run the node again.`;
+	if (authMode !== NO_AUTH) return `${wait} and run the node again.`;
 
 	// A rerun of a longer run hits the limit again, so waiting cannot help.
 	if (itemCount > PUBLIC_RENDERS_PER_MINUTE) {
 		return (
-			`The public key renders at most ${PUBLIC_RENDERS_PER_MINUTE} invoices per minute, so a run of ${itemCount} items can't finish with it. ` +
+			`Without an API key, Papermill renders at most ${PUBLIC_RENDERS_PER_MINUTE} invoices per minute, so a run of ${itemCount} items can't finish. ` +
 			`Set 'Authentication' to 'Papermill API Key', or put this node inside a Loop Over Items with a batch size of ${PUBLIC_RENDERS_PER_MINUTE}, ` +
 			`followed by a Wait of ${RATE_LIMIT_WINDOW_SECONDS} seconds or more.`
 		);
 	}
-	return `${wait} and run the node again, or set 'Authentication' to 'Papermill API Key' to render without the public key's limit.`;
+	return `${wait} and run the node again, or set 'Authentication' to 'Papermill API Key' to render without this limit.`;
 }
 
 function apiKeyAdvice(

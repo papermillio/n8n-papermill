@@ -2,7 +2,7 @@
 
 This n8n node turns invoice data into a PDF invoice with [Papermill](https://papermill.io). Send it the invoice as JSON and you get the PDF back as a file, ready to email, store or upload in the next step of your workflow.
 
-You don't need an account to start: by default the node uses Papermill's public key, although this comes with restrictions and personal account and key creation is recommended. The public key should only be used for testing Papermill and any Papermill node.
+You don't need an account to start: by default the node renders without an API key, with the limits described under [Authentication](#authentication). That mode is for trying Papermill out; for real invoices, create an account and use your own API key.
 
 ## Install
 
@@ -39,24 +39,24 @@ Each item's total, the subtotal, the tax and the amount due are worked out for y
 [`examples/invoice-to-email.json`](examples/invoice-to-email.json) renders an invoice and emails it. To try it, copy the file's contents and paste them onto an n8n canvas, or use **Import from File** in the workflow menu. It has three nodes:
 
 1. **Manual Trigger** starts the workflow.
-2. **Papermill**, set to **Invoice → Create** with the public key, renders the invoice into the binary field `data`.
+2. **Papermill**, set to **Invoice → Create** with no authentication, renders the invoice into the binary field `data`.
 3. **Send Email** attaches that file: its **Attachments (File)** option is set to `data`. Choose your SMTP credential and the addresses before you run it.
 
 ## Authentication
 
 Choose a mode with the node's **Authentication** setting.
 
-**Public Key** is the default. It needs no account and no credential. Each page carries a small "Created with Papermill" mark, and you can render **3 invoices per minute** from each IP address. Each render can have up to 100 items and 64 KB of invoice data. On n8n Cloud, many workflows can share one IP address, so you may reach the rate limit sooner. If you do, wait a minute or switch to an API key.
+**None** is the default. It needs no account and no credential. Each page carries a small "Created with Papermill" mark, and you can render **3 invoices per minute** from each IP address. Each render can have up to 100 items and 64 KB of invoice data. On n8n Cloud, many workflows can share one IP address, so you may reach the rate limit sooner. If you do, wait a minute or switch to an API key.
 
-The node renders its input items one after another, so a run of more than 3 items can't finish with the public key: the first 3 invoices render and the 4th is refused. For a longer run, use an API key, or put the node inside a **Loop Over Items** node with a batch size of 3, followed by a **Wait** of 60 seconds or more.
+The node renders its input items one after another, so a run of more than 3 items can't finish without an API key: the first 3 invoices render and the 4th is refused. For a longer run, use an API key, or put the node inside a **Loop Over Items** node with a batch size of 3, followed by a **Wait** of 60 seconds or more.
 
-**Papermill API Key** renders with your own Papermill account, without the public key's limit. Your plan decides whether the mark appears. Create a key on the API Keys page of your [Papermill account](https://papermill.io), then add it to a **Papermill API** credential in n8n.
+**Papermill API Key** renders with your own Papermill account, without that limit. Your plan decides whether the mark appears. Create a key on the API Keys page of your [Papermill account](https://papermill.io), then add it to a **Papermill API** credential in n8n.
 
 ## Use from an AI Agent
 
 An n8n AI Agent can call the node as a tool. An agent never receives files from its tools, so as a tool the node's **Output** defaults to **Download Link**: the agent gets a link it can give the user, and when it expires. The agent is told every invoice field, so Invoice Data is filled in by the model without the ✨ button.
 
-A link needs a Papermill API key. With the public key, the tool call fails with a message asking for one; set **Output** to **PDF File** to use the public key, in which case the agent gets only the file's name, type and size. Each call spends a render.
+A link needs a Papermill API key. Without one, the tool call fails with a message asking for it; set **Output** to **PDF File** to render without a key, in which case the agent gets only the file's name, type and size. Each call spends a render.
 
 ## Invoice fields
 
