@@ -23,7 +23,7 @@ const KEYLESS_RATE_LIMIT_BODY = {
 	statusCode: 429,
 	error: 'Too Many Requests',
 	message:
-		'Renders without an API key are limited to 3 requests per minute. Provide an API key to remove this limit. Sign up for a free account to get an API key.',
+		'Renders without an API key are limited to 3 requests per minute from each IP address. Provide an API key to remove this limit. Sign up for a free account to get an API key.',
 	data: { code: 'ERR_RATE_LIMITED' },
 };
 const RETRY_AFTER_SECONDS = '60';
