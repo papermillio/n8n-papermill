@@ -12,18 +12,18 @@ import { mock } from 'vitest-mock-extended';
 import { PapermillApi } from '../credentials/PapermillApi.credentials';
 import { Papermill } from '../nodes/Papermill/Papermill.node';
 import { papermillParameters } from '../nodes/Papermill/parameters';
-import { PAPERMILL_PUBLIC_ACCESS, PAPERMILL_API, USER_AGENT } from '../nodes/Papermill/request';
+import { PAPERMILL_API, USER_AGENT } from '../nodes/Papermill/request';
 import packageJson from '../package.json';
 
 const PDF = Buffer.from('%PDF-1.7 test');
 const INVOICE = { company: 'Acme Co', items: [{ name: 'Design', price: 25, quantity: 3 }] };
 const OUTPUT_FIELD = 'invoicePdf';
-/** Papermill's 429 for public-key renders over the limit, as its API sends it. */
-const PUBLIC_KEY_RATE_LIMIT_BODY = {
+/** Papermill's 429 for renders without an API key over the limit, as its API sends it. */
+const KEYLESS_RATE_LIMIT_BODY = {
 	statusCode: 429,
 	error: 'Too Many Requests',
 	message:
-		'Renders with a public API key are limited to 3 requests per minute. Provide a personal API key to remove this limit. Sign up for a free account to get a personal API key.',
+		'Renders without an API key are limited to 3 requests per minute from each IP address. Provide an API key to remove this limit. Sign up for a free account to get an API key.',
 	data: { code: 'ERR_RATE_LIMITED' },
 };
 const RETRY_AFTER_SECONDS = '60';
@@ -139,7 +139,7 @@ async function runExpectingError(context: IExecuteFunctions): Promise<unknown> {
 }
 
 describe('Papermill node, Invoice: Create', () => {
-	it('renders with the public key and no credential by default', async () => {
+	it('renders with no key and no credential by default', async () => {
 		const { context, httpRequest, httpRequestWithAuthentication } = setUp();
 
 		await run(context);
@@ -148,10 +148,7 @@ describe('Papermill node, Invoice: Create', () => {
 		const [request] = httpRequest.mock.calls[0];
 		expect(request.method).toBe('POST');
 		expect(request.url).toBe(`${PAPERMILL_API}/v2/pdf`);
-		expect(request.qs).toStrictEqual({
-			template: 'papermill-modern-invoice',
-			key: PAPERMILL_PUBLIC_ACCESS,
-		});
+		expect(request.qs).toStrictEqual({ template: 'papermill-modern-invoice' });
 		expect(request.headers).not.toHaveProperty('x-api-key');
 		expect(httpRequestWithAuthentication).not.toHaveBeenCalled();
 	});
@@ -170,7 +167,7 @@ describe('Papermill node, Invoice: Create', () => {
 		});
 	});
 
-	it('renders a workflow saved with the legacy publicKey value with the public key', async () => {
+	it('renders a workflow saved with the legacy publicKey value without a key', async () => {
 		const { context, httpRequest, httpRequestWithAuthentication } = setUp({
 			authentication: 'publicKey',
 		});
@@ -178,12 +175,12 @@ describe('Papermill node, Invoice: Create', () => {
 		await run(context);
 
 		const [request] = httpRequest.mock.calls[0];
-		expect(request.qs).toMatchObject({ key: PAPERMILL_PUBLIC_ACCESS });
+		expect(request.qs).toStrictEqual({ template: 'papermill-modern-invoice' });
 		expect(httpRequestWithAuthentication).not.toHaveBeenCalled();
 	});
 
 	// n8n's editor hides a field named `authentication` unless one of its options has the value `none`.
-	it('offers the public key as the "none" option, so the n8n editor shows the Authentication field', () => {
+	it('offers rendering without a key as the "none" option, so the n8n editor shows the Authentication field', () => {
 		const optionValues = authenticationField?.options?.map((option) =>
 			'value' in option ? option.value : undefined,
 		);
@@ -228,7 +225,7 @@ describe('Papermill node, Invoice: Create', () => {
 		});
 	});
 
-	it('renders with the Papermill API credential and no public key in API key mode', async () => {
+	it('renders with the Papermill API credential and no key in the URL in API key mode', async () => {
 		const { context, httpRequest, httpRequestWithAuthentication } = setUp({
 			authentication: 'apiKey',
 		});
@@ -268,7 +265,7 @@ describe('Papermill node, Invoice: Create', () => {
 
 	it('tells the user to wait or switch to an API key when rate limited', async () => {
 		const { context } = setUp({
-			response: errorResponse(429, PUBLIC_KEY_RATE_LIMIT_BODY, {
+			response: errorResponse(429, KEYLESS_RATE_LIMIT_BODY, {
 				'retry-after': RETRY_AFTER_SECONDS,
 			}),
 		});
@@ -277,13 +274,13 @@ describe('Papermill node, Invoice: Create', () => {
 
 		expect(error).toBeInstanceOf(NodeApiError);
 		expect(error).toMatchObject({
-			message: PUBLIC_KEY_RATE_LIMIT_BODY.message,
+			message: KEYLESS_RATE_LIMIT_BODY.message,
 			httpCode: '429',
-			description: `Wait ${RETRY_AFTER_SECONDS} seconds and run the node again, or set 'Authentication' to 'Papermill API Key' to render without the public key's limit.`,
+			description: `Wait ${RETRY_AFTER_SECONDS} seconds and run the node again, or set 'Authentication' to 'Papermill API Key' to render without this limit.`,
 		});
 	});
 
-	it('explains that a run of more items than the public key allows per minute cannot finish', async () => {
+	it('explains that a run of more items than are allowed per minute without a key cannot finish', async () => {
 		const rendered = { invoiceData: JSON.stringify(INVOICE), response: pdfResponse() };
 		const { context } = setUp({
 			inputItems: [
@@ -292,7 +289,7 @@ describe('Papermill node, Invoice: Create', () => {
 				rendered,
 				{
 					invoiceData: JSON.stringify(INVOICE),
-					response: errorResponse(429, PUBLIC_KEY_RATE_LIMIT_BODY, {
+					response: errorResponse(429, KEYLESS_RATE_LIMIT_BODY, {
 						'retry-after': RETRY_AFTER_SECONDS,
 					}),
 				},
@@ -304,7 +301,7 @@ describe('Papermill node, Invoice: Create', () => {
 		expect(error).toMatchObject({
 			context: { itemIndex: 3 },
 			description:
-				"The public key renders at most 3 invoices per minute, so a run of 4 items can't finish with it. Set 'Authentication' to 'Papermill API Key', or put this node inside a Loop Over Items with a batch size of 3, followed by a Wait of 60 seconds or more.",
+				"Without an API key, Papermill renders at most 3 invoices per minute, so a run of 4 items can't finish. Set 'Authentication' to 'Papermill API Key', or put this node inside a Loop Over Items with a batch size of 3, followed by a Wait of 60 seconds or more.",
 		});
 	});
 
@@ -335,7 +332,7 @@ describe('Papermill node, Invoice: Create', () => {
 		});
 	});
 
-	it('does not point at a credential when a public-key render is unauthorized', async () => {
+	it('does not point at a credential when a render without a key is unauthorized', async () => {
 		const { context } = setUp({
 			response: errorResponse(401, { statusCode: 401, message: 'Invalid API key' }),
 		});
@@ -521,7 +518,7 @@ describe('Papermill node, Invoice: Create with a download link', () => {
 		expect(item.pairedItem).toStrictEqual({ item: 0 });
 	});
 
-	it('explains that a link needs an API key, without calling Papermill, when using the public key', async () => {
+	it('explains that a link needs an API key, without calling Papermill, when there is none', async () => {
 		const { context, httpRequest } = setUp({ output: 'link', response: linkResponse() });
 
 		const error = await runExpectingError(context);
@@ -530,7 +527,7 @@ describe('Papermill node, Invoice: Create with a download link', () => {
 		expect(error).toMatchObject({
 			message: 'A download link needs a Papermill API key',
 			description:
-				"Set 'Authentication' to 'Papermill API Key', or set 'Output' to 'PDF File' to render with the public key.",
+				"Set 'Authentication' to 'Papermill API Key', or set 'Output' to 'PDF File' to render without one.",
 		});
 		expect(httpRequest).not.toHaveBeenCalled();
 	});
