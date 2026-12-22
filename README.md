@@ -6,7 +6,15 @@ You don't need an account to start: by default the node renders without an API k
 
 ## Install
 
-In n8n, open **Settings → Community Nodes**, choose **Install**, and enter `@papermill/n8n-nodes-papermill`. n8n's [community nodes guide](https://docs.n8n.io/integrations/community-nodes/installation/) has the details.
+Papermill is a verified community node, so you can add it from the canvas on n8n Cloud and on self-hosted n8n:
+
+1. On the canvas, open the nodes panel with **+** or by pressing <kbd>N</kbd>.
+2. Search for `Papermill`. The node appears under **More from the community**.
+3. Select **Papermill**, then select **Install**.
+
+Only the instance owner or an admin can install it. If the search finds nothing, check that verified community nodes are turned on: on n8n Cloud, the owner turns on **Verified community nodes** under **Instance settings** in the [Cloud console](https://app.n8n.cloud), then saves and restarts the instance. On self-hosted n8n, make sure neither `N8N_COMMUNITY_PACKAGES_ENABLED` nor `N8N_VERIFIED_PACKAGES_ENABLED` is set to `false`.
+
+You can also install the npm package `@papermill/n8n-nodes-papermill` by name. n8n's [community nodes guide](https://docs.n8n.io/integrations/community-nodes/installation/) has the details.
 
 ## Create an invoice
 
